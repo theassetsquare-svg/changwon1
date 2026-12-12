@@ -7,6 +7,7 @@ import PageThumb from "../PageThumb";
 import { NIGHT_BASE, VENUE_BY_SLUG, nightVenuePath, type NightVenue } from "./venues";
 import GuideExtra from "@/components/GuideExtra";
 import { 장부찾기 } from "@/lib/ledger";
+import { pageAdvOf, 쪽광고글, 쪽광고장부 } from "@/lib/page-adv";
 import { saltOf, cssClasses, saltTree, SaltContext } from "@/lib/salt";
 import { 이름줄이개, 번호줄이개, 도로꼴고치개 } from "@/lib/namecap";
 import { 사실표정리 } from "../access/AccessVenuePage";
@@ -166,16 +167,18 @@ export default function NightVenuePage({ venue }: { venue: NightVenue }) {
   const ogImage = `${SITE.url}${thumbFile}`;
 
   /* 2026-09-25 전부10 — 장부 값 · 광고 쪽 · 가게이름 횟수 · 쪽 소금 */
-  const L = 장부찾기(venue.name);
-  const 광고쪽 = venue.group === "A" && !!venue.contact && !!L?.isAdvertiser;
+  const 쪽광 = pageAdvOf(path);
+  const L = 쪽광고장부(장부찾기(venue.name), 쪽광);
+  const 광고쪽 = (venue.group === "A" && !!venue.contact && !!L?.isAdvertiser) || !!쪽광;
   const z = { s: saltOf(path), 지역: cssClasses(CSS) };
   const 이름줄 = 이름줄이개(venue.name, 5, path);
   const 번호줄 = 번호줄이개([L?.telephone ?? "", venue.contact?.phone ?? ""], 1);
   const 도로줄 = 도로꼴고치개(L?.address);
-  const 줄 = (t: string) => 도로줄(번호줄(이름줄(t)));
+  const 쪽글 = 쪽광고글(쪽광);
+  const 줄 = (t: string) => 쪽글(도로줄(번호줄(이름줄(t))));
   const h1글 = 줄(venue.title);
   const 답글 = 줄(`${venue.name}는 ${venue.region}에 있는 나이트클럽입니다. ${venue.answer.second}`);
-  const 사실 = 사실표정리(venue.facts ?? [], venue.name, 광고쪽);
+  const 사실 = 사실표정리(venue.facts ?? [], venue.name, 광고쪽, L);
   /* 본문 목표 1,800~2,500자 — 고정 칸(제목·직답·표·문답·요약·고지)을 뺀 나머지 안에서 마디를 싣는다 */
   const 고정 = [venue.title, `${venue.name}는 ${venue.region}에 있는 나이트클럽입니다. ${venue.answer.second}`, ...사실.flatMap((f) => [f.label, f.value]), ...venue.faq.flatMap((f) => [f.q, f.a]), ...venue.summary, `${venue.name} 요약`, "확인된 기본 정보 자주 묻는 질문 이 쪽의 담당자 연락처는 광고로 실린 것입니다. 마지막 정리 2026년 9월 25일. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하는 편이 안전합니다. 광고"]
     .reduce((a, t) => a + 글자(t), 0);
@@ -275,7 +278,7 @@ export default function NightVenuePage({ venue }: { venue: NightVenue }) {
           <Link href="/">홈</Link> › <Link href="/#night">나이트</Link> › {venue.name}
         </nav>
 
-        {광고쪽 ? <p className="ad-label" style={{ display: "inline-block", margin: "0 0 10px", padding: "3px 10px", border: "1px solid #c9a227", borderRadius: 4, fontSize: 12, color: "#c9a227", letterSpacing: ".04em" }}>광고</p> : null}
+        {광고쪽 && !쪽광 ? <p className="ad-label" style={{ display: "inline-block", margin: "0 0 10px", padding: "3px 10px", border: "1px solid #c9a227", borderRadius: 4, fontSize: 12, color: "#c9a227", letterSpacing: ".04em" }}>광고</p> : null}
         <h1>{h1글}</h1>
         {venue.ageLabel ? (
           <span className="night-badge">{venue.ageLabel} 출입 가능</span>
@@ -294,7 +297,7 @@ export default function NightVenuePage({ venue }: { venue: NightVenue }) {
               {사실.map((f) => (
                 <tr key={f.label}>
                   <th scope="row">{f.label}</th>
-                  <td>{f.value}</td>
+                  <td>{쪽광 && f.label === "전화" ? <a href={`tel:${쪽광.tel}`}>{f.value}</a> : f.value}</td>
                 </tr>
               ))}
             </tbody>
@@ -331,8 +334,9 @@ export default function NightVenuePage({ venue }: { venue: NightVenue }) {
           </ul>
         </section>
         <p className="night-checked">
+          {쪽광 ? 쪽광.rel + " 만 19세 이상만 출입할 수 있습니다." : (<>
           {광고쪽 ? "이 쪽의 담당자 연락처는 광고로 실린 것입니다. " : "업소와 제휴 관계가 없는 안내입니다. "}
-          마지막 정리 2026년 9월 25일. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하는 편이 안전합니다.
+          마지막 정리 2026년 9월 25일. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하는 편이 안전합니다.</>)}
         </p>
       </article>
 
@@ -363,7 +367,11 @@ export default function NightVenuePage({ venue }: { venue: NightVenue }) {
         )}
       </footer>
 
-      {광고쪽 && venue.contact ? (
+      {쪽광 ? (
+        <div ref={barRef} className="callbar" role="complementary" aria-label="전화 연결">
+          <a href={`tel:${쪽광.tel}`} aria-label={`전화 걸기 ${쪽광.phone}`}>{쪽광.phone}</a>
+        </div>
+      ) : 광고쪽 && venue.contact ? (
         <div ref={barRef} className="callbar" role="complementary" aria-label="전화 연결">
           <a href={`tel:${(L?.telephone ?? venue.contact.phone).replace(/\D/g, "")}`}>
             📞 {venue.name} {L?.nickname ?? venue.contact.name} {L?.telephone ?? venue.contact.phone}

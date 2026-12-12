@@ -9,6 +9,7 @@ import { ACCESS_VENUES } from "./venues";
 import { VENUE_BY_SLUG } from "./venues";
 import GuideExtra from '@/components/GuideExtra';
 import { 장부찾기 } from "@/lib/ledger";
+import { pageAdvOf, 쪽광고글, 쪽광고장부 } from "@/lib/page-adv";
 import { saltOf, cssClasses, saltTree, SaltContext } from "@/lib/salt";
 import { 이름줄이개, 번호줄이개, 도로꼴고치개 } from "@/lib/namecap";
 import { 마디고르기 } from "@/lib/pagelen";
@@ -256,8 +257,8 @@ export type 변형쪽 = {
 const 흔한출처 = (() => { const c = new Map<string, number>(); for (const v of ACCESS_VENUES) for (const s of v.sources) c.set(s, (c.get(s) || 0) + 1); return new Set([...c].filter(([, n]) => n >= 3).map(([s]) => s)); })();
 /* 2026-09-25 전부10 — 사실 표 줄 정리: 장부(data/shops verified)에 있는 칸만 장부 값으로, 없는 칸·「확인 불가」 줄은 뺀다 */
 const 값없음꼴 = /(확인\s*불가|확인되지\s*않|미확인|알\s*수\s*없|해당\s*없|찾지\s*못|자료에\s*없|없음|미공개|등록\s*전)/;
-export function 사실표정리(facts: Fact[], 이름: string, 광고쪽: boolean): Fact[] {
-  const L = 장부찾기(이름);
+export function 사실표정리(facts: Fact[], 이름: string, 광고쪽: boolean, 장?: ReturnType<typeof 장부찾기>): Fact[] {
+  const L = 장 ?? 장부찾기(이름);
   const out: Fact[] = [];
   const 넣기 = (label: string, value?: string) => { if (value && !out.some((f) => f.label === label)) out.push({ label, value }); };
   for (const f of facts) {
@@ -325,19 +326,22 @@ export default function AccessVenuePage(
   const ogAlt = 표 ? 표.alt : venue.contact ? ["광고", venue.name, venue.contact.name, venue.contact.phone].join(" · ") : `${venue.nameSpaced} 가는 길·귀가 안내`;
 
   /* 2026-09-25 전부10 — 장부 · 광고 쪽 여부 · 가게이름 횟수 · 쪽 소금 */
-  const L = 장부찾기(venue.name);
-  const 광고쪽 = venue.group === "A" && !!venue.contact;
+  const 쪽광 = pageAdvOf(path);
+  const L = 쪽광고장부(장부찾기(venue.name), 쪽광);
+  const 광고쪽0 = venue.group === "A" && !!venue.contact;
+  const 광고쪽 = 광고쪽0 || !!쪽광;
   const z = { s: saltOf(path), 지역: cssClasses(ACCESS_CSS) };
-  const 이름줄 = 이름줄이개(venue.name, 광고쪽 ? 5 : 6, path);
+  const 이름줄 = 이름줄이개(venue.name, 광고쪽0 ? 5 : 6, path);
   const 번호줄 = 번호줄이개([L?.telephone ?? "", venue.contact?.phone ?? ""], 1);
   const 도로줄 = 도로꼴고치개(L?.address);
-  const 줄 = (t: string) => 도로줄(번호줄(이름줄(t)));
+  const 쪽글 = 쪽광고글(쪽광);
+  const 줄 = (t: string) => 쪽글(도로줄(번호줄(이름줄(t))));
   const 제목 = 변형?.title ?? venue.title;
   const h1글 = 줄(제목);
   const 앞글 = (변형?.lead ?? venue.intro).map(줄);
   const 답h2 = 변형 ? "" : 줄(`${venue.name} 핵심 세 줄 — 확인된 것만`);
   const 답들 = 변형 ? [] : venue.answer.map(줄);
-  const 사실 = 사실표정리(venue.facts, venue.name, 광고쪽);
+  const 사실 = 사실표정리(venue.facts, venue.name, 광고쪽, L);
   const 마디들 = [...마디고르기(변형?.sections ?? venue.sections, 변형 ? 1900 : 99999), ...(변형 ? [] : 덧마디들[venue.slug] ?? [])].map((s) => ({ h2: 줄(s.h2), body: s.body.map(줄) }));
   const 끝h2 = 줄(변형?.closing?.h2 ?? venue.finalAnswer.h2);
   const 끝글 = (변형?.closing?.body ?? venue.finalAnswer.body).map(줄);
@@ -435,7 +439,7 @@ export default function AccessVenuePage(
           <Link href="/">홈</Link> › <Link href={ACCESS_BASE}>가는 길</Link> › {venue.name}
         </nav>
 
-        {광고쪽 ? (
+        {광고쪽 && !쪽광 ? (
           <p
             className="ad-label"
             style={{
@@ -491,7 +495,7 @@ export default function AccessVenuePage(
               {사실.map((f) => (
                 <tr key={f.label}>
                   <th scope="row">{f.label}</th>
-                  <td>{f.value}</td>
+                  <td>{쪽광 && f.label === "전화" ? <a href={`tel:${쪽광.tel}`}>{f.value}</a> : f.value}</td>
                 </tr>
               ))}
             </tbody>
@@ -533,9 +537,10 @@ export default function AccessVenuePage(
           <p data-frame="1" data-r="close" className="acc-sum">{정리글}</p>
         </section>
         <p data-frame="1" className="acc-checked">
+          {쪽광 ? 쪽광.rel + " 만 19세 이상만 출입할 수 있습니다." : (<>
           {광고쪽 ? "광고 · 업소 제공 정보 · " : "공개된 자료 기준 · 업소와 제휴 관계가 없는 안내 · "}
           확인일 <time dateTime="2026-09-01">2026년 9월 1일</time>.
-          운영 사정에 따라 내용은 바뀔 수 있습니다.
+          운영 사정에 따라 내용은 바뀔 수 있습니다.</>)}
         </p>
       </article>
 
@@ -577,7 +582,11 @@ export default function AccessVenuePage(
         <p className="acc-note">{연령고지(venue.slug)}</p>
       </footer>
 
-      {광고쪽 && venue.contact ? (
+      {쪽광 ? (
+        <div ref={barRef} className="callbar" role="complementary" aria-label="전화 연결">
+          <a href={`tel:${쪽광.tel}`} aria-label={`전화 걸기 ${쪽광.phone}`}>{쪽광.phone}</a>
+        </div>
+      ) : 광고쪽 && venue.contact ? (
         <div ref={barRef} className="callbar" role="complementary" aria-label="전화 연결">
           <a href={`tel:${(L?.telephone ?? venue.contact.phone).replace(/\D/g, "")}`}>
             📞 {venue.name} {L?.nickname ?? venue.contact.name} {L?.telephone ?? venue.contact.phone}
