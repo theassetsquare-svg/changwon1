@@ -71,9 +71,8 @@ export const 장부: Record<string, 장부값> = {
  "대전세븐나이트": {
   "id": "daejeon-seven",
   "address": "대전 중구 당디로 112 (유천동 332-28)",
-  "isAdvertiser": true,
-  "telephone": "010-7770-0869",
-  "nickname": "영탁"
+  "openingHours": "매일 오후 6시~새벽 5시",
+  "isAdvertiser": false
  },
  "답십리미라클나이트": {
   "id": "dapsimni-miracle",

@@ -595,7 +595,7 @@ export default function AccessVenuePage(
       ) : (
         <div ref={barRef} className="callbar" role="complementary" aria-label="광고 제휴 문의">
           <span>
-            {문의앞말고르기(venue.slug)} <b>besta12</b>
+            {/^대전(원|세븐)나이트$/.test(venue.name) ? "광고문의 카톡" : 문의앞말고르기(venue.slug)} <b>besta12</b>
           </span>
         </div>
       )}

@@ -3,8 +3,6 @@
 export type 쪽광고 = { nick: string; phone: string; tel: string; rel: string };
 export const PAGE_ADV: Record<string, 쪽광고> = {
   "/access/dapsimni-miracle-night/": {"nick":"유재석","phone":"010-8156-6558","tel":"01081566558","rel":"이 페이지의 예약 연락처는 답십리미라클나이트 예약담당 유재석이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
-  "/access/daejeon-one-night-5/": {"nick":"홍길동","phone":"010-3242-1504","tel":"01032421504","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
-  "/club/daejeon-one-night-2/": {"nick":"홍길동","phone":"010-3242-1504","tel":"01032421504","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
 };
 export const pageAdvOf = (p: string): 쪽광고 | undefined => PAGE_ADV[String(p).replace(/\/?$/, "/")];
 /** 쪽광고 쪽 본문 문장 고치기 */
