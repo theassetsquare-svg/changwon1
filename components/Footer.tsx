@@ -16,7 +16,7 @@ const 광고고지 = [
 ];
 const 비광고고지 = [
   "만 19세 이상 이용 가능한 성인 업소 안내입니다. 업소와 제휴 관계가 없는 정보 페이지입니다.",
-  "성인(만 19세 이상)만 이용할 수 있는 곳을 다룹니다. 업소와 광고·제휴 관계가 없습니다.",
+  "성인(만 19세 이상)만 이용할 수 있는 곳을 다룹니다. 업소와 제휴 관계가 없습니다.",
   "이 글은 만 19세 이상 성인 대상 업소 안내이며, 업소와 아무런 관계가 없습니다.",
   "만 19세 미만은 출입할 수 없습니다. 공개 자료만 정리한 제3자 안내 페이지입니다.",
   "성인 전용 업소를 다루는 안내입니다. 업소로부터 대가를 받지 않았습니다.",
@@ -70,7 +70,7 @@ export default function Footer() {
           <span>경상남도 창원시 · 만 {SITE.ageLimit}세 이상</span>
         </div>
       </div>
-          <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.7, color: "#9aa0a6" }}>{고지고르기(SITE.url, true)}</p>
+          <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.7, color: "#9aa0a6" }}>{고지고르기(SITE.url, false)}</p>
           <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.7, fontWeight: 700 }}>광고문의 카톡 besta12</p>
           <p className="cafe-link" style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.7 }}><a href="https://nolcool.com/cafe/?utm_source=j&utm_medium=site_link&utm_campaign=cafe" rel="noopener">놀쿨 카페 안내 →</a></p>
 </footer>
