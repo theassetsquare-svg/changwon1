@@ -33,9 +33,7 @@ export const 장부: Record<string, 장부값> = {
   "id": "changwon-lululala",
   "address": "창원시 성산구 상남동 22-4 (마디미로43번길 10)",
   "openingHours": "매일 오후 7시~새벽 5시",
-  "isAdvertiser": true,
-  "telephone": "010-7528-4936",
-  "nickname": "로또"
+  "isAdvertiser": false
  },
  "천안코리아나이트": {
   "id": "cheonan-korea",

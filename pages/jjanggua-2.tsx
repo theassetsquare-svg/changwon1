@@ -7,7 +7,7 @@ import { 장부찾기 } from "@/lib/ledger";
 import { saltOf, cssClasses, saltTree, SaltContext } from "@/lib/salt";
 
 /**
- * /jjanggua/ — 창원룰루랄라나이트 광고주(담당 로또) 쪽.
+ * /jjanggua/ — 창원룰루랄라나이트 안내 쪽(11-22 부터 광고문의).
  *
  * 2026-09-25 전부10 다시 씀 — 옛 판은 가게이름이 본문에 한 번도 없었고(띄어 쓴 이름만),
  * 제목이 「광고·제휴 문의는 로또」라 사실과 달랐다(광고문의 창구는 카톡 besta12 · 로또는 가게 예약 담당).
@@ -42,18 +42,16 @@ export default function Jjanggu() {
   const L = 장부찾기(이름);
   const 주소 = L?.address ?? "";
   const 시간 = L?.openingHours ?? "";
-  const 번호 = L?.telephone ?? "";
-  const 담당 = L?.nickname ?? "";
   const url = `${SITE.url}${이주소}`;
   const z = { s: saltOf(이주소), 지역: cssClasses(CSS) };
-  const 제목 = `${이름} 예약 문의, 담당 로또 번호와 영업시간`;
-  const 설명 = `${이름} 예약 문의 담당 로또 안내. 상남동 22-4에서 매일 오후 7시부터 새벽 5시까지 열고, 전화 전에 정해 둘 것을 적었습니다.`;
+  const 제목 = `${이름}, 전화하기 전에 정할 세 가지`;
+  const 설명 = `${이름} 주소는 상남동 22-4, 문은 매일 오후 7시부터 새벽 5시까지 엽니다. 헛걸음하지 않게 전화 전에 정할 인원과 도착 시각, 돌아오는 길을 적었습니다.`;
 
   const 문답 = [
-    { q: "예약 문의는 어디로 하나요?", a: `담당 ${담당}에게 전화로 합니다. 번호는 이 쪽 위 표와 화면 아래 전화바에 있는 번호 하나입니다.` },
+    { q: "예약 문의는 어디로 하나요?", a: "가게에 전화로 합니다. 인원과 도착 시각을 먼저 말하면 통화가 짧아집니다." },
     { q: "영업시간은 어떻게 되나요?", a: `${시간}로 확인됩니다. 날짜에 따라 사정이 달라질 수 있으니 늦게 도착할 계획이면 전화로 먼저 확인하는 편이 안전합니다.` },
     { q: "주소를 지도 앱에 뭐라고 넣나요?", a: "도로명 마디미로43번길 10이나 지번 상남동 22-4 가운데 하나를 넣으면 같은 자리가 나옵니다." },
-    { q: "광고나 제휴 문의도 같은 번호로 하나요?", a: "아닙니다. 담당 번호는 가게 예약 문의용이고, 이 사이트의 광고문의는 카카오톡 besta12 로 따로 받습니다." },
+    { q: "이 사이트의 광고문의는 어디로 하나요?", a: "카카오톡 besta12 로 받습니다. 가게 예약과는 다른 창구입니다." },
   ];
 
   const 트리 = (
@@ -72,14 +70,14 @@ export default function Jjanggu() {
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="1200" />
-        <meta property="og:image:alt" content={`광고 · ${이름} · ${담당} · ${번호}`} />
+        <meta property="og:image:alt" content={`${이름} · 광고문의 · 카톡 besta12`} />
         <meta name="thumbnail" content={`${SITE.url}${그림}`} />
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "NightClub", "@id": `${url}#venue`, name: 이름, url, image: `${SITE.url}${그림}`,
         address: { "@type": "PostalAddress", streetAddress: 주소, addressLocality: "경상남도 창원시 성산구", addressRegion: "경상남도", addressCountry: "KR" },
-        telephone: 번호, openingHours: 시간,
+        openingHours: 시간,
       }) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "FAQPage", mainEntity: 문답.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
@@ -87,18 +85,17 @@ export default function Jjanggu() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "무너진 자리에서 다시 시작한 사람의 기록", item: `${SITE.url}/` },
-          { "@type": "ListItem", position: 2, name: `${이름} 담당 로또`, item: url },
+          { "@type": "ListItem", position: 2, name: `${이름} 안내`, item: url },
         ],
       }) }} />
 
       <article className="jg-wrap">
-        <nav className="jg-crumb" aria-label="현재 위치"><Link href="/">홈</Link> › 담당 안내</nav>
-        <p className="ad-label" style={{ display: "inline-block", margin: "0 0 10px", padding: "3px 10px", border: "1px solid #c9a227", borderRadius: 4, fontSize: 12, color: "#c9a227", letterSpacing: ".04em" }}>광고</p>
-        <h1>{이름} 담당 로또, 전화하기 전에 볼 것</h1>
+        <nav className="jg-crumb" aria-label="현재 위치"><Link href="/">홈</Link> › 가게 안내</nav>
+        <h1>{이름}, 전화하기 전에 볼 것</h1>
         <div className="jg-lead" data-r="lead">
-          <p>{이름} 예약 문의는 담당 {담당} {번호}로 받습니다. 가게는 창원시 성산구 상남동 22-4(마디미로43번길 10)에 있고, 영업시간은 {시간}입니다.</p>
+          <p>{이름} 예약 문의는 가게에 전화로 합니다. 가게는 창원시 성산구 상남동 22-4(마디미로43번길 10)에 있고, 영업시간은 {시간}입니다.</p>
         </div>
-        <PageThumb src={그림} alt={`광고 · ${이름} · ${담당} · ${번호}`} />
+        <PageThumb src={그림} alt={`${이름} · 광고문의 · 카톡 besta12`} />
 
         <div className="jg-facts">
           <table data-r="facts">
@@ -106,15 +103,14 @@ export default function Jjanggu() {
               <tr><th scope="row">가게</th><td>{이름}</td></tr>
               <tr><th scope="row">주소</th><td>{주소}</td></tr>
               <tr><th scope="row">영업시간</th><td>{시간}</td></tr>
-              <tr><th scope="row">전화</th><td>{번호}</td></tr>
-              <tr><th scope="row">담당</th><td>{담당}</td></tr>
+              <tr><th scope="row">광고문의</th><td>카톡 besta12</td></tr>
             </tbody>
           </table>
         </div>
 
         <section>
           <h2>이 쪽은 어떤 쪽인가</h2>
-          <p>이 쪽은 {이름}의 예약 문의 담당 연락처를 싣는 광고 쪽입니다. 담당 닉네임과 번호는 광고로 실린 것이고, 주소와 영업시간은 공개 자료로 교차 확인된 값만 옮겼습니다. 가격이나 자리 배치처럼 날마다 달라지는 내용은 확인된 자료가 없어 적지 않았습니다.</p>
+          <p>이 쪽은 {이름}에 가기 전에 볼 것을 모은 안내 쪽입니다. 주소와 영업시간은 공개 자료로 교차 확인된 값만 옮겼습니다. 가격이나 자리 배치처럼 날마다 달라지는 내용은 확인된 자료가 없어 적지 않았습니다.</p>
           <p>그래서 이 쪽에서 얻을 수 있는 것은 세 가지로 좁습니다. 어디에 있는지, 몇 시에 여는지, 누구에게 물어보면 되는지입니다. 그 밖의 궁금한 점은 통화로 그날 기준을 듣는 편이 가장 정확합니다.</p>
         </section>
 
@@ -148,7 +144,7 @@ export default function Jjanggu() {
 
         <section>
           <h2>통화 기록을 남겨 두면 좋은 이유</h2>
-          <p>담당과 통화한 날짜와 들은 내용을 두세 줄로 적어 두면, 당일에 무엇을 약속했는지 헷갈리지 않습니다. 일행 가운데 다른 사람이 대신 연락해야 하는 상황이 생겨도 그 메모를 보고 이어서 말할 수 있습니다.</p>
+          <p>가게와 통화한 날짜와 들은 내용을 두세 줄로 적어 두면, 당일에 무엇을 약속했는지 헷갈리지 않습니다. 일행 가운데 다른 사람이 대신 연락해야 하는 상황이 생겨도 그 메모를 보고 이어서 말할 수 있습니다.</p>
           <p>특히 인원과 도착 시각은 자주 바뀝니다. 바뀔 때마다 메모도 함께 고쳐 두면, 마지막으로 알린 내용이 무엇인지 바로 확인할 수 있습니다. 문자로 주고받았다면 그 문자를 지우지 말고 두십시오.</p>
         </section>
 
@@ -164,14 +160,11 @@ export default function Jjanggu() {
 
         <section className="jg-close" data-r="closewrap">
           <h2>한 줄 정리</h2>
-          <p data-r="close">{이름}는 상남동 22-4에서 오후 7시부터 새벽 5시까지 문을 열고, 예약 문의는 담당 {담당}에게 전화로 하면 됩니다.</p>
+          <p data-r="close">{이름}는 상남동 22-4에서 오후 7시부터 새벽 5시까지 문을 열고, 예약 문의는 가게에 전화로 하면 됩니다.</p>
         </section>
-        <p className="jg-note">광고 · 담당자 연락처는 광고로 실린 것입니다. 마지막 정리 <time dateTime="2026-09-25">2026년 9월 25일</time>. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하십시오. 만 19세 이상 성인 대상이며 청소년 출입·고용은 금지입니다.</p>
+        <p className="jg-note">마지막 정리 <time dateTime="2026-09-25">2026년 9월 25일</time>. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하십시오. 만 19세 이상 성인 대상이며 청소년 출입·고용은 금지입니다.</p>
       </article>
 
-      <div className="jg-bar" role="complementary" aria-label="전화 연결">
-        <a href={`tel:${번호.replace(/\D/g, "")}`}>📞 {이름} {담당} {번호}</a>
-      </div>
     </>
   );
   return <SaltContext.Provider value={z}>{saltTree(트리, z)}</SaltContext.Provider>;
