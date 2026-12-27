@@ -8,11 +8,11 @@ import { 장부찾기 } from "@/lib/ledger";
 import { saltOf, cssClasses, saltTree, SaltContext } from "@/lib/salt";
 
 /**
- * /bulgwang-hobak-4/ — 불광동호박나이트 광고주(담당 손흥민) 쪽.
+ * /bulgwang-hobak-4/ — 불광동호박나이트 안내 쪽(12-20 부터 광고문의).
  *
  * 2026-09-25 전부10 다시 씀 — 옛 판에는 확인되지 않은 영업시간(「나이트 표준 영업시간」으로 채움)·단체석 안내·
  * 업소 대표번호(JSON-LD)·네이버 지도 바깥 링크가 있었다. 장부(data/shops verified) 값만 사실로 쓰고,
- * 확인 안 된 것(영업시간·가까운 역 거리·주차·가격)은 뺐다. 화면 아래 전화바는 사이트 공통 StickyCTA(이 쪽 전용 번호)가 맡는다.
+ * 확인 안 된 것(영업시간·가까운 역 거리·주차·가격)은 뺐다. 화면 아래 줄은 사이트 공통 StickyCTA(광고문의)가 맡는다.
  */
 const 이름 = B.name;
 const 이주소 = B.path;
@@ -41,16 +41,14 @@ const CSS = `
 export default function BulgwangHobak() {
   const L = 장부찾기(이름);
   const 주소 = L?.address ?? "";
-  const 번호 = L?.telephone ?? "";
-  const 담당 = L?.nickname ?? "";
   const url = `${SITE.url}${이주소}`;
   const z = { s: saltOf(이주소), 지역: cssClasses(CSS) };
-  const 제목 = `${이름} 예약 문의, 통일로 730 지하 담당 손흥민`;
-  const 설명 = `${이름} 광고 쪽. 주소는 은평구 통일로 730 지하(불광동 281-92)이고 예약 문의는 담당 손흥민이 받습니다. 전화 전에 정할 것을 정리했습니다.`;
+  const 제목 = `${이름}, 통일로 730 지하로 찾아가기 전에`;
+  const 설명 = `${이름} 주소는 은평구 통일로 730 지하(불광동 281-92)입니다. 큰길에서 입구를 찾는 요령과 전화하기 전에 정해 둘 세 가지를 차례로 적었습니다.`;
 
   const 문답 = [
     { q: "불광동호박나이트 주소가 어디인가요?", a: "서울 은평구 통일로 730 지하입니다. 지번으로는 불광동 281-92입니다." },
-    { q: "예약 문의는 누구에게 하나요?", a: `담당 ${담당}에게 전화로 합니다. 번호는 위 표와 화면 아래 전화 버튼에 있는 번호입니다.` },
+    { q: "예약 문의는 누구에게 하나요?", a: "가게에 전화로 합니다. 인원과 도착 시각을 먼저 말하면 됩니다." },
     { q: "영업시간은 어떻게 되나요?", a: "공개 자료로 교차 확인된 영업시간이 없어 이 쪽에는 적지 않았습니다. 그날 몇 시까지 여는지는 통화로 묻는 편이 정확합니다." },
     { q: "호박성인나이트와 같은 곳인가요?", a: `정식 상호가 ${B.legalName}으로 알려져 있고, 주소가 같은 통일로 730 지하를 가리킵니다.` },
   ];
@@ -71,14 +69,13 @@ export default function BulgwangHobak() {
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="1200" />
-        <meta property="og:image:alt" content={`광고 · ${이름} · ${담당} · ${번호}`} />
+        <meta property="og:image:alt" content={`${이름} · 광고문의 · 카톡 besta12`} />
         <meta name="thumbnail" content={`${SITE.url}${그림}`} />
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "NightClub", "@id": `${url}#venue`, name: 이름, alternateName: B.legalName, url, image: `${SITE.url}${그림}`,
         address: { "@type": "PostalAddress", streetAddress: 주소, addressLocality: "서울특별시 은평구", addressRegion: "서울특별시", addressCountry: "KR" },
-        telephone: 번호,
       }) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "FAQPage", mainEntity: 문답.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
@@ -92,27 +89,25 @@ export default function BulgwangHobak() {
 
       <article className="bh-wrap">
         <nav className="bh-crumb" aria-label="현재 위치"><Link href="/">홈</Link> › 은평구 가게 안내</nav>
-        <p className="ad-label" style={{ display: "inline-block", margin: "0 0 10px", padding: "3px 10px", border: "1px solid #c9a227", borderRadius: 4, fontSize: 12, color: "#c9a227", letterSpacing: ".04em" }}>광고</p>
         <h1>{이름}, 통일로 730 지하로 찾아가기 전에</h1>
         <div className="bh-answer" data-r="lead">
-          <p>{이름}는 서울 은평구 통일로 730 지하(지번 불광동 281-92)에 있습니다. 예약 문의는 담당 {담당} {번호}가 받습니다.</p>
+          <p>{이름}는 서울 은평구 통일로 730 지하(지번 불광동 281-92)에 있습니다. 예약 문의는 가게에 전화로 합니다.</p>
         </div>
-        <PageThumb src={그림} alt={`광고 · ${이름} · ${담당} · ${번호}`} />
+        <PageThumb src={그림} alt={`${이름} · 광고문의 · 카톡 besta12`} />
 
         <div className="bh-facts">
           <table data-r="facts">
             <tbody>
               <tr><th scope="row">가게</th><td>{이름}</td></tr>
               <tr><th scope="row">주소</th><td>{주소}</td></tr>
-              <tr><th scope="row">전화</th><td>{번호}</td></tr>
-              <tr><th scope="row">담당</th><td>{담당}</td></tr>
+              <tr><th scope="row">광고문의</th><td>카톡 besta12</td></tr>
             </tbody>
           </table>
         </div>
 
         <section>
           <h2>여기 적은 것과 적지 않은 것</h2>
-          <p>이 쪽은 담당 연락처를 싣는 광고 쪽이라, 사실로 적는 칸을 일부러 좁게 잡았습니다. 주소와 담당 번호는 공개 자료와 광고 동의 기록으로 확인된 값입니다. 영업시간, 가까운 역에서 걸리는 시간, 주차, 가격은 교차 확인된 자료가 없어 적지 않았습니다.</p>
+          <p>사실로 적는 칸을 일부러 좁게 잡았습니다. 주소는 공개 자료로 확인된 값입니다. 영업시간, 가까운 역에서 걸리는 시간, 주차, 가격은 교차 확인된 자료가 없어 적지 않았습니다.</p>
           <p>빈칸을 짐작으로 채우면 도착하는 사람이 헛걸음을 합니다. 그래서 모르는 것은 통화로 묻도록 남겨 두었습니다.</p>
         </section>
 
@@ -166,9 +161,9 @@ export default function BulgwangHobak() {
 
         <section className="bh-sum" data-r="closewrap">
           <h2>한 줄 정리</h2>
-          <p data-r="close">주소는 통일로 730 지하, 예약 문의는 담당 {담당}. 영업시간처럼 적지 않은 것은 전화로 그날 기준을 확인하면 됩니다.</p>
+          <p data-r="close">주소는 통일로 730 지하, 예약 문의는 가게에 전화로. 영업시간처럼 적지 않은 것은 전화로 그날 기준을 확인하면 됩니다.</p>
         </section>
-        <p className="bh-note">광고 · 담당자 연락처는 광고로 실린 것입니다. 마지막 정리 <time dateTime="2026-09-25">2026년 9월 25일</time>. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하십시오. 만 19세 이상 성인 대상이며 청소년 출입·고용은 금지입니다.</p>
+        <p className="bh-note">마지막 정리 <time dateTime="2026-09-25">2026년 9월 25일</time>. 운영 사정에 따라 바뀔 수 있으니 방문 전에 확인하십시오. 만 19세 이상 성인 대상이며 청소년 출입·고용은 금지입니다.</p>
       </article>
     </>
   );

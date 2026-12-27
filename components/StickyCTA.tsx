@@ -23,24 +23,12 @@ export default function StickyCTA() {
       </div>
     );
   }
-  const label = BULGWANG.name;
-  const name = BULGWANG.contactName;
-  const phone = BULGWANG.phone;
-  const href = BULGWANG.phoneHref;
-  const btnText = `📞 ${name} ${phone}`;
-
+  /* 2026-12-20 대표님 — 불광동호박나이트도 광고문의 */
   return (
-    <div className="sticky-cta" role="region" aria-label="전화 문의">
+    <div className="sticky-cta" role="region" aria-label="광고문의">
       <span className="sticky-cta__label">
-        <strong>{label}</strong> 예약·문의
+        <strong>광고문의</strong> 카톡 besta12
       </span>
-      <a
-        className="btn btn--primary"
-        href={href}
-        aria-label={`${name} 전화 ${phone}`}
-      >
-        {btnText}
-      </a>
     </div>
   );
 }

@@ -19,10 +19,7 @@ export const BULGWANG = {
     "은평구 호박나이트",
     "불광동 나이트",
   ],
-  role: "웨이터",
-  contactName: "손흥민",
-  phone: "010-2221-1937",
-  phoneHref: "tel:01022211937",
+  /* 2026-12-20 대표님 — 광고문의. 담당 이름 · 번호를 싣지 않는다 */
   // 전화번호부에 등록된 업소 대표번호. 구조화 데이터에만 넣어 기존 등록 정보와
   // 상호·주소·전화(NAP)를 일치시킨다. 화면의 예약 버튼은 담당 번호로 간다.
   venuePhone: "02-354-8891",
@@ -66,17 +63,9 @@ export function buildBulgwangBusiness(siteUrl: string) {
     legalName: BULGWANG.legalName,
     alternateName: [...BULGWANG.aliases],
     url: `${siteUrl}${BULGWANG.path}`,
-    description: `${BULGWANG.name}(${BULGWANG.legalName}). ${BULGWANG.address.full}, ${BULGWANG.station.name} ${BULGWANG.station.walk}. 영업시간 ${BULGWANG.hours.label}. 예약·문의는 ${BULGWANG.role} ${BULGWANG.contactName} ${BULGWANG.phone} 전화.`,
+    description: `${BULGWANG.name}(${BULGWANG.legalName}). ${BULGWANG.address.full}, ${BULGWANG.station.name} ${BULGWANG.station.walk}. 영업시간 ${BULGWANG.hours.label}.`,
     telephone: BULGWANG.venuePhone,
     contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: BULGWANG.phone,
-        contactType: "reservations",
-        name: `${BULGWANG.role} ${BULGWANG.contactName}`,
-        areaServed: "KR",
-        availableLanguage: ["ko"],
-      },
       {
         "@type": "ContactPoint",
         telephone: BULGWANG.venuePhone,
